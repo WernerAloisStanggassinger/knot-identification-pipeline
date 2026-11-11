@@ -187,6 +187,9 @@ def main():
         if "stderr_tail" in res:
             print(res["stderr_tail"][-500:])
     print(f"[theta_numeric] → {out_json}")
+    # 11.11.2026: exit 1 when Sage gave no result — before, the error JSON (non-empty) made stage 8a report ok.
+    if not res.get("ok"):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

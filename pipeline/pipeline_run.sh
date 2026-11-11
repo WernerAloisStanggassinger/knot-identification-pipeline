@@ -645,7 +645,7 @@ if [ "${SKIP_THETA:-0}" != "1" ]; then
     fi
     THETA_DIR_PY=$(cd "$PIPE" && python3 -c "import site_config; print(site_config.THETA_DIR)" 2>/dev/null)
     if [ "$THETA_SCRIPT" = "theta_numeric_crosscheck.py" ] && [ ! -f "$THETA_DIR_PY/Theta_numeric.sage" ]; then
-        err "Stage 8a (Theta) not run — Theta_numeric.sage not found in THETA_DIR ($THETA_DIR_PY); it is not distributed (see THIRD_PARTY.md). THETA_SYMBOLIC=1 uses Theta.sage instead (small diagrams only)."
+        err "Stage 8a (Theta) not run — Theta_numeric.sage not found in THETA_DIR ($THETA_DIR_PY); the repository ships it in third_party/bar_natan_theta/ (since v1.11.1) — check THETA_DIR / KNOT_PIPELINE_THETA_DIR. THETA_SYMBOLIC=1 uses Theta.sage instead (small diagrams only)."
     elif conda run -n gnottheorie_env python "$PIPE/$THETA_SCRIPT" "$PFLC" \
             --output "$THETA_JSON" && [ -s "$THETA_JSON" ]; then
         ok "Theta crosscheck done in $(($(date +%s)-T8A))s   →  $THETA_JSON   ($THETA_SCRIPT)"

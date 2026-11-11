@@ -145,9 +145,10 @@ Since v1.10.0 this repository also holds the code and data that produced the cor
   22.10.2026). These are today's versions: the published results were computed with the versions current at the time,
   since the tools are kept up to date.
 - Third-party programs and data that are not included: see `THIRD_PARTY.md`.
-- θ in stage 8a: by default the stage calls `Theta_numeric.sage`, our modification of Bar-Natan–van der Veen's `Theta.sage`,
-  which is **not included** (`THIRD_PARTY.md`). Without it, stage 8a reports an error and is skipped, and the run goes on.
-  To compute θ, put `Theta.sage` from the authors in place and set `THETA_SYMBOLIC=1` (symbolic, so for small diagrams only).
+- θ in stage 8a: by default the stage calls `Theta_numeric.sage`, our modification of Bar-Natan–van der Veen's `Theta.sage`.
+  It is included since v1.11.1, in `third_party/bar_natan_theta/` (with the authors' permission of 11 November 2026, see `NOTICE.md`
+  there and `THIRD_PARTY.md`); in the `portable` profile `THETA_DIR` points to that folder, so stage 8a runs.
+  `THETA_SYMBOLIC=1` uses the authors' `Theta.sage` instead (not included; download it into the same folder; symbolic, so for small diagrams only).
 - `python3 pipeline/site_config.py` shows where the pipeline will look for everything (`KNOT_PIPELINE_<NAME>` overrides one location).
 
 ## Run
@@ -159,8 +160,8 @@ bash /path/to/knot-identification-pipeline/pipeline/pipeline_run.sh
 `examples/trefoil.fseries` is a small example curve. On the authors' machine (RTX 3070) a typical knot takes about six minutes.
 The main result is `<knot>_mandatory_invariants_complete.json` plus `<knot>_summary.md`; `<knot>_run_status.json` says
 which stages ran and how they ended. Exit codes: 0 done (even when a non-fatal stage failed), 2 usage, 3 a fatal stage failed,
-4 only with `STRICT_EXIT=1` when the run would have exited 0 but a stage reported an error. Without `Theta_numeric.sage`
-stage 8a fails on every run, which is why the default stays 0.
+4 only with `STRICT_EXIT=1` when the run would have exited 0 but a stage reported an error. Up to v1.11.0 `Theta_numeric.sage`
+was not shipped and stage 8a failed on every outside run, which is why the default stays 0.
 
 ## How this release relates to the code that produced the results
 - **Two code trees, on purpose.** "The authors' copy" in this README is a living tree, not only a historical state: the authors
@@ -277,7 +278,7 @@ stage 8a fails on every run, which is why the default stays 0.
   at a kink; the conversion itself is right (details and tests in `research/theta_census_gpu/README.md`, where `theta_modp.py` is
   fixed). Both Sage kernels that stage 8a can call set the entries the same way: `Theta.sage`, the Sage code of
   Bar-Natan and van der Veen (`THETA_SYMBOLIC=1`; tested on enlarged diagrams of 4_1: the 3 with a crossing i = j + 1 wrong, the 3
-  without right), and `Theta_numeric.sage` (default; our modification of `Theta.sage`, not in this repository), which took over its
+  without right), and `Theta_numeric.sage` (default; our modification of `Theta.sage`, in this repository since v1.11.1), which took over its
   matrix set-up (30 enlarged diagrams: the 15 with i = j + 1 wrong; after changing it to `+=` on 3.11.2026, none). So the guard stays,
   and it protects both routes. The pipeline's diagrams are simplified first: none of the 834 PD diagrams of the 843 records of
   the authors' corpus has a kink, nor do the 5 diagrams of its validation knots (checked 3 November 2026; the other 9 records
@@ -303,7 +304,11 @@ stage 8a fails on every run, which is why the default stays 0.
   ladder (minimum cell count 2000, 1000, …, 100) stopped at the first failing step instead of trying the next, so from 24.08. to
   23.10.2026 a run whose tracker failed at 2000 ended there; it changes which runs finish, not the values of a run that finishes;
   and again on 3.11.2026, stages 8a/8b report success only when they succeeded; and on 7.11.2026 (v1.11.0, both trees) it
-  writes `<knot>_run_status.json` and knows `STRICT_EXIT=1` (above) — it adds a file and changes no value. Also on 7.11.2026
+  writes `<knot>_run_status.json` and knows `STRICT_EXIT=1` (above) — it adds a file and changes no value. On 11.11.2026 (v1.11.1,
+  this repository only) `Theta_numeric.sage` was added under `third_party/bar_natan_theta/` — the same file the authors' copy has
+  used since 3.11.2026 — and the stage-8a message for a missing file now points there. Also on 11.11.2026, in both trees:
+  `theta_numeric_crosscheck.py` exits with code 1 when Sage returns no result; before, it wrote a JSON file with an `error` field
+  and exited 0, so stage 8a reported ok (found while testing this release; it changes no computed value). Also on 7.11.2026
   in both trees: the default of `kinematic_resolve.py --match-tolerance` went from 0.02 to 1.0, because a bare call with the
   old default silently dropped crossings without a cluster match (in one generic projection every crossing is real); pipeline
   runs always passed 1.0 explicitly, so no result of a pipeline run changes — only bare calls of the module do.

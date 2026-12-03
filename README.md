@@ -91,7 +91,7 @@ Three English names also occur untranslated in the authors' records (`proof`, `r
 whose paths are the authors', it finds none; its modules are all in this repository. Tiers 0 and 1 run as released.
 
 **Blind test.** During identification no knot table is consulted: `pipeline_seal.py` blocks the table lookups of SnapPy,
-spherogram and Sage. In the stages, tables are read only in stage 8, to compare (outside the stages, see `data/README.md`).
+spherogram and Sage. In the stages, tables are read only in stage 8b, to compare (outside the stages, see `data/README.md`).
 
 ## Research tools
 `research/` holds tools we built for questions beyond the pipeline. Each folder has its own README: what it does, why we built

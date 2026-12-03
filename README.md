@@ -46,7 +46,8 @@ Stages 7, 8a, 8b and 9 are not fatal: the run goes on and the exit code stays 0.
 lines, the fatal stage of an abort, and the exit code). A stage that logged an error and then finished (stages 7 and 9 do this)
 is listed as `ok` with `errors` above 0, so a caller tells a failed optional stage from success by `errors`; with
 `STRICT_EXIT=1` such a run exits 4 instead of 0, and the file says 4. A run that aborts, or is stopped by SIGHUP, SIGINT or
-SIGTERM, also gets the file, in the folder that stage 9 moved it to (a run killed by SIGKILL gets none); a run that stops at the start because it finds no `.fseries` (exit 2) writes none.
+SIGTERM, also gets the file, in the folder that stage 9 moved it to (while the exit trap runs, further signals of these three
+kinds are ignored; a run killed by SIGKILL gets none, and a hidden marker file `.pipeline_run_*` stays in its folder); a run that stops at the start because it finds no `.fseries` (exit 2) writes none.
 
 **6D geometry cross-check** (separate from the stages above). `pipeline/sixd_scan.py` measures what the diagram throws away:
 curvature, torsion, writhe and average crossing number of the curve itself, from analytic Fourier derivatives.
@@ -91,7 +92,8 @@ Three English names also occur untranslated in the authors' records (`proof`, `r
 whose paths are the authors', it finds none; its modules are all in this repository. Tiers 0 and 1 run as released.
 
 **Blind test.** During identification no knot table is consulted: `pipeline_seal.py` blocks the table lookups of SnapPy,
-spherogram and Sage. In the stages, tables are read only in stage 8b, to compare (outside the stages, see `data/README.md`).
+spherogram and Sage. In the stages, the knot tables (KnotInfo, Fremlin, the SnapPy census) are read only in stage 8b, to compare; stage 7 names
+connected sums from a short built-in list of prime knots and their Alexander polynomials (outside the stages, see `data/README.md`).
 
 ## Research tools
 `research/` holds tools we built for questions beyond the pipeline. Each folder has its own README: what it does, why we built
@@ -267,7 +269,7 @@ to 0, and it has been kept.
   all described above; four of the eight messages for `homfly_crosscheck.py` are about identifiers and come from its one changed
   comparison line (`ok = (dh == det_rec)` instead of a tolerance). On the tree of v1.11.2 (3 December 2026) the same call
   reports 185 problems and prints the first 60: 37 are German keys kept in files under `machines/` and `deposit_producers/`
-  (added in v1.10.0 as they were run), 23 are in `pipeline/`. The gate has been red against this tag since the corpus layer came in (release v1.1.0). The files added
+  (added in v1.10.0), 23 are in `pipeline/`. The gate has been red against this tag since the corpus layer came in (release v1.1.0). The files added
   on 29.10. have their own proofs, described below. The deliberate counter-cases the gates were tested with (25 and 22,
   named in the commit messages) are not in this repository. Since 3 November 2026 the gate refuses an unknown or empty revision instead of reporting it as
   equivalent and writing an empty translation table.
@@ -329,15 +331,17 @@ to 0, and it has been kept.
   On 3.12.2026 (v1.11.2, after a full read of v1.11.1 by three readers), in both trees: `pipeline_run.sh` decides the exit code
   before it writes `<knot>_run_status.json` (under `STRICT_EXIT=1` the file said 0 while the run exited 4), and stage 9 first puts an
   empty marker file in the run folder, by which the exit trap finds the folder after stage 9 has moved it, so a run that aborted
-  before stage 6 also gets the file (before, it got none); `composite_knot_check.py` agrees with KnotInfo in every row of its built-in table: 5_2 and its mirror are not fibered and
+  before stage 6 also gets the file (before, it got none), and the exit trap ignores further SIGHUP, SIGINT and SIGTERM so that
+  it always finishes; `composite_knot_check.py` agrees with KnotInfo in every row of its built-in table: 5_2 and its mirror are not fibered and
   had a wrong Jones polynomial, and the rows `12n_837` and `12n_839` hold the mirror images of KnotInfo's knots and are now named
   `12n_837m` and `12n_839m` (the 25 records of 12n_837 and 12n_839 in the shipped `corpus_db.json` carry KnotInfo's chirality, and the
   check stores nothing in the corpus). Only in this repository: German messages
   and output values left in `pipeline_seal.py`, `mandatory_invariants.py`, `cert_failure.py`, `homfly_backfill.py`,
   `theta_pointeval_corpus.py`, `check_jones_in_distinct_groups.py`, `render_knot_blender.py`, `frankenstein_gate.py` and
   `test_run_jobs_workertod.py` are now English (the authors' records keep the German values), except the values and keys
-  that `frankenstein_gate.py` writes to its registry and compares (verdicts such as `OK_NUR_GEOMETRIE`, `OK_ALGEBRAISCH`,
-  `WIDERSPRUCH_HYPERBOLISCH`; `trifft`, `weicht_ab`, `kein_sollwert`; `vol_weg`, `vol_gueltig`; the source note `(Ton+Punkt-Eval)`), and the note `werner` in the meta
+  that `frankenstein_gate.py` writes to its registry (verdicts such as `OK_NUR_GEOMETRIE`, `OK_ALGEBRAISCH`,
+  `WIDERSPRUCH_HYPERBOLISCH`; `trifft`, `weicht_ab`, `kein_sollwert`, `nicht_gerechnet`; `vol_weg`, `vol_gueltig`; the source note
+  `(Ton+Punkt-Eval)`), and the note `werner` in the meta
   block of `pipeline/corpus_db.json` is translated.
   Only in this release, not in the authors' copy: the location changes of 3.11.2026 (under *Locations* above); the corpus layer reads English records since 3.11.2026 (`record_names.py`, above),
   `theta_crosscheck.py` writes its note "pathological Cs order" (e5218b0) and, since 3.11.2026, its message for a missing PD code in English; and, from 3.11.2026, `summary_writer.py`

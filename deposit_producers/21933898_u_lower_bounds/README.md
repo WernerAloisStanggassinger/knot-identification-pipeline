@@ -12,8 +12,8 @@ These scripts computed the bound quantities shipped in the deposit (`u_bounds_da
 Not shipped: `pruef_blatt_zahlen.py` (the sieve `sammeln()` that `bau_deposit_u.py`:39 imports for every deposit number; held back because its receipt template names the person a sheet was handed to), and the inputs these scripts read: `bau_deposit_u.py` (deposit builder), `bilanz.py` → `bilanz_daten.json`, `audit_unknotting_diagramm.py`, `neue_obere_schranken.py` (lauf1), the per-knot records, and `corpus_db.json` as it stood when the deposit was built (a later snapshot ships as `pipeline/corpus_db.json`; see its `meta` for the build date).
 
 ## Where the files are in this repository
-The scripts are in this folder, as they were run (prepared for release as `deposit_producers/README.md` describes, so the code is
-the code that produced the deposit; they are receipts, not maintained tools):
+The scripts are in this folder, prepared for release as `deposit_producers/README.md` describes (they are receipts, not
+maintained tools):
 - `myf_ebenen/ernte_u_schranken.py`
 - `myf_ebenen/gegenprobe_goeritz.py`
 - `myf_ebenen/nach_lauf2_zweite_schicht.sh`

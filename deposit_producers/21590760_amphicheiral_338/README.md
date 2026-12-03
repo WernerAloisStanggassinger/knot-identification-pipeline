@@ -9,8 +9,8 @@ Not here: the second Alexander computation, the symmetry-type reading and the sp
 Paths: 8 of the 15 scripts import `site_config` and build their paths from `site_config.ROOT`, the others do not import it; one message in `deposit_builder/bau_v3.py` still names the authors' interpreter `/home/squeezy/miniforge3/...`.
 
 ## Where the files are in this repository
-The scripts are in this folder, as they were run (prepared for release as `deposit_producers/README.md` describes, so the code is
-the code that produced the deposit; they are receipts, not maintained tools):
+The scripts are in this folder, prepared for release as `deposit_producers/README.md` describes (they are receipts, not
+maintained tools):
 - `conant_rechnung/fristzaehlung.py`
 - `conant_rechnung/mod4_test.py`
 - `conant_rechnung/turm.py`

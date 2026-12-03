@@ -109,7 +109,7 @@ def zert(pfad, stem, sek=3600):
     except FristAus:
         print(f"    🔴 DEADLINE {sek}s EXCEEDED — run TRUNCATED, not fully escalated.")
         print(f"       This is NO result about the knot, but one about the time limit.")
-        ok, cert, weg, abgeschnitten = False, None, f'ABGESCHNITTEN nach Frist {sek}s', True
+        ok, cert, weg, abgeschnitten = False, None, f'CUT OFF at time limit {sek}s', True
     finally:
         signal.alarm(0)
 

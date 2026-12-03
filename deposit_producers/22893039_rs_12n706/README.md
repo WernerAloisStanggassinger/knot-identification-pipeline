@@ -1,6 +1,6 @@
 # Producers for Zenodo 10.5281/zenodo.22893039
 **Symmetric ribbon numbers: r_s(12n706) = 4, a candidate for 12n504, and a computed subset of R^s_5.**
-These are the original working files of the search, which the deposit does not include (deposit README, `PRIORITAET_DEPOSIT_20260922/HOCHLADEN_v2/README.md:235`). Receipts are in `maschinen_ideen/RS4_12N706_20260919/`. Comments and messages are translated; the code is unchanged (strict-equivalence gate).
+These are the working files of the search, prepared for release (see `deposit_producers/README.md`), which the deposit does not include (deposit README, `PRIORITAET_DEPOSIT_20260922/HOCHLADEN_v2/README.md:235`). Receipts are in `maschinen_ideen/RS4_12N706_20260919/`. Comments and messages are translated; the code is unchanged (strict-equivalence gate).
 - `enum_bogendiagramme.py`, `pruef_aglet_flaeche.py`, `abschluss.py`, `filter_det7.py`, `dt_bau.py`, `identifiziere_kandidaten.py` (+ `karten_analyse.py`, `gegentest_enum.py`, `det_aus_pd.py`): enumeration calibrated 1/2/8; aglet faces; closure det; det-7 filter; partial knot 5_2. Receipt: STAND.md:37,52,69,87,109.
 - `band_rand.py`, `eiche_union.py`, `rs4_voll.py`, `jagd_12n706.py`, `kontrolle.py`: union constructor, R^s_4 = 27 exactly, witness for 12n706, controls 12/12 negative and 5/5 positive. Receipt: STAND.md:129; BELEG_rs_12n706_20260920.md:41-42,65,108-110.
 - `jagd_fork.py`, `offene_restliche.py`, `komplement.py`, `fkp_stellen.py`: the remaining Table 3 cases, the twist-circle complement and FKP thresholds (finite search). Receipt: STAND.md:158-160,173.
@@ -10,8 +10,8 @@ These are the original working files of the search, which the deposit does not i
 Paths: 17 of the 25 scripts import `site_config`; the two shell scripts keep the authors' defaults `${KNOT_PIPELINE_ROOT:-/media/squeezy/kauffman_storage}` and `${KNOT_PIPELINE_SAGE_ENV_BIN:-/home/squeezy/miniforge3/envs/sage_stable/bin}`, and the usage texts of `identifiziere_kandidaten.py` and `konstruktor2.py` name the authors' Sage interpreter; `rs5_ergebnis.json` and `paper_tabelle1.txt` are inputs that are not in this folder.
 
 ## Where the files are in this repository
-The scripts are in this folder, as they were run (prepared for release as `deposit_producers/README.md` describes, so the code is
-the code that produced the deposit; they are receipts, not maintained tools):
+The scripts are in this folder, prepared for release as `deposit_producers/README.md` describes (they are receipts, not
+maintained tools):
 - `abschluss.py`
 - `band_rand.py`
 - `blasen_gegenprobe.py`

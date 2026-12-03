@@ -65,7 +65,8 @@ stage() { echo -e "\n\033[1;33m=== STAGE $1: $2 ===\033[0m"; CUR_STAGE=$1; ST[$1
 # the error count stays (stage 7: "ok" with errors = some enrichments failed). Stages never entered stay not_run.
 # Written ONCE, in the EXIT trap, after stage 9 (which may move the folder and rename its files): <knot>_run_status.json
 # next to the invariants. Stage 9 first places an empty marker .pipeline_run_<pid>_<start> in the folder; the trap finds the
-# folder by it, writes the file there and removes the marker (03.12.2026). A run killed by SIGKILL writes none.
+# folder by it, writes the file there and removes the marker (03.12.2026). While the trap or the signal handler runs, further
+# SIGHUP/SIGINT/SIGTERM are ignored. A run killed by SIGKILL writes none, and its marker stays in the folder.
 # STRICT_EXIT=1: exit 4 when the run would exit 0 but any stage reported an error. Default stays 0 — stage 8a fails on
 # every run without Theta_numeric.sage (not distributed up to v1.11.0), and `pipeline_run.sh && next` must keep working.
 declare -A ST=() NE=()
@@ -150,13 +151,14 @@ run_stage9() {
 follow_moved_folder() {
     if [ -n "${RUN_MARK:-}" ] && [ ! -f "${PROJ_DIR:-/nonexistent}/$RUN_MARK" ]; then
         local NEW_MARK
-        NEW_MARK=$(find "$(python3 -I "$SC_PY" --get GENERATED_KNOTS_DIR)" -name "$RUN_MARK" 2>/dev/null | head -1) || NEW_MARK=""
+        NEW_MARK=$(find "$(python3 -I "$SC_PY" --get GENERATED_KNOTS_DIR)" -name "$RUN_MARK" -print -quit 2>/dev/null || true)
         if [ -n "$NEW_MARK" ]; then PROJ_DIR=$(dirname "$NEW_MARK"); log "Folder moved → run status follows: $PROJ_DIR"; fi
     fi
 }
 
 on_exit() {
     local rc=$?
+    trap '' TERM INT HUP   # the cleanup and the status write must finish; only SIGKILL ends them (03.12.2026)
     if [ $rc -ne 0 ] && [ -z "$FATAL_STAGE" ]; then FATAL_STAGE="$CUR_STAGE"; fi
     if [ $rc -ne 0 ] && [ "$STAGE9_RAN" = "0" ]; then
         echo >&2
@@ -170,7 +172,7 @@ on_exit() {
     fi
     follow_moved_folder || true
     write_run_status $rc || true
-    [ -n "${RUN_MARK:-}" ] && rm -f "${PROJ_DIR:-/nonexistent}/$RUN_MARK" 2>/dev/null
+    [ -n "${RUN_MARK:-}" ] && rm -f "${PROJ_DIR:-/nonexistent}/$RUN_MARK" 2>/dev/null || true
     exit $rc
 }
 trap on_exit EXIT
@@ -184,6 +186,7 @@ trap on_exit EXIT
 on_signal() {
     local signame=$1
     local exitcode=$2
+    trap '' TERM INT HUP   # a second signal must not cut the cleanup short or move FATAL_STAGE (03.12.2026)
     FATAL_STAGE="$CUR_STAGE"
     if [ "$STAGE9_RAN" = "0" ]; then
         echo >&2

@@ -11,8 +11,8 @@ Translated copies of the scripts that produced the deposited pairs. Paths: 3 of 
 Producer links for the last two: found by grep for the result file names (`json.dump` targets), not stated in a receipt. Third-party input: Bar-Natan/van der Veen `Theta.sage` / `Theta_numeric.sage`, and `pd_to_theta_input.py` from the pipeline (hard-coded path `freeze_manifest/pipeline_scripts`).
 
 ## Where the files are in this repository
-The scripts are in this folder, as they were run (prepared for release as `deposit_producers/README.md` describes, so the code is
-the code that produced the deposit; they are receipts, not maintained tools):
+The scripts are in this folder, prepared for release as `deposit_producers/README.md` describes (they are receipts, not
+maintained tools):
 - `invarianz_probe.py`
 - `mutanten_stufe1.py`
 - `mutanten_stufe2_theta.py`

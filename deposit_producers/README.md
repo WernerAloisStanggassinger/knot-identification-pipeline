@@ -13,9 +13,11 @@ quantity, with the receipt line where a receipt names the script, and, where it 
 | `22893039_rs_12n706` | 10.5281/zenodo.22893039 | Symmetric ribbon numbers: r_s(12n706) = 4. The 12n504 value of 5 was withdrawn on 17 October 2026; 12n504 is only a candidate. |
 | `22975395_ak_volume_conjecture` | 10.5281/zenodo.22975395 | Deposit builder and FAMED calibration for the Andersen–Kashaev volume conjecture on 220 knots |
 
-The code is the code as it was run. Only the comments and messages are translated into English, and every translated file was
-checked to change nothing else (`tools/strict_equivalence.py`; per-file results in `TRANSLATION_CHECK.md`). Of the 56 scripts
+The code is the code that was run, prepared for release on 5 November 2026: the authors' absolute paths were replaced by
+`site_config.ROOT` (or a `${KNOT_PIPELINE_ROOT:-…}` default in the shell scripts), licence headers were added, and some comments of
+the shell scripts were translated. After that only comments and messages were translated into English, and every translated file
+was checked against the prepared copy to change nothing else (`tools/strict_equivalence.py`; per-file results in `TRANSLATION_CHECK.md`). Of the 56 scripts
 here, 36 went through that check (the 37th checked file is held back). The other 20 were already in English and are
-byte-identical to the files as run. One of them, `21933898_u_lower_bounds/myf_ebenen/nach_lauf2_zweite_schicht.sh`, had a
-German log message in line 21; that message was translated on 6 November 2026, and nothing else in the file changed. Each folder's README says how its scripts find
-their paths. The scripts are receipts, not maintained tools.
+byte-identical to the prepared copies. One of them, `21933898_u_lower_bounds/myf_ebenen/nach_lauf2_zweite_schicht.sh`, had a
+German log message in line 21; that message was translated on 6 November 2026, and nothing else in the file changed. The README of each folder with scripts says how they
+find their paths. The scripts are receipts, not maintained tools.

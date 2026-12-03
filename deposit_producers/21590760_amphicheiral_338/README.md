@@ -6,10 +6,10 @@ Deposit: "Priority deposit v5: 338 positive amphicheiral hyperbolic knots whose 
 - `conant_rechnung/fristzaehlung.py`: count of candidates that were never evaluated (2586, `BELEG_zahlen_deposit_v3.md:146`).
 - `conant_rechnung/turm.py` + `turm_a4_keyed.py` (run with `A_MIN=2`), with helpers `turm_lauf.py` and `mod4_test.py`: the Theorem 7.1 quotient tower (P1/P2/P3 315/315, `konversationen/conant/BELEG_zahlen_nachfassen_20260729.md:147-158`). `turm_lauf.py` on its own is the earlier 250-knot run (`konversationen/conant/rechnung/BEFUND_lc_mod4_mechanismus_20260801.md:7`). The deposit itself mentions the tower only in `HOCHLADEN_v5/NOTE.md:112`.
 Not here: the second Alexander computation, the symmetry-type reading and the splitting decision. No receipt names their scripts. The v4/v5 data path (`V4_338_20261019/`, `lc_strasse_20261019/`) is out of scope.
-Paths: 8 of the 15 scripts import `site_config` and build their paths from `site_config.ROOT`, the others from their own folder; one message in `deposit_builder/bau_v3.py` still names the authors' interpreter `/home/squeezy/miniforge3/...`.
+Paths: 8 of the 15 scripts import `site_config` and build their paths from `site_config.ROOT`, the others do not import it; one message in `deposit_builder/bau_v3.py` still names the authors' interpreter `/home/squeezy/miniforge3/...`.
 
 ## Where the files are in this repository
-The scripts are in this folder, as they were run (paths as run, see the note on paths above, kept so the code is
+The scripts are in this folder, as they were run (prepared for release as `deposit_producers/README.md` describes, so the code is
 the code that produced the deposit; they are receipts, not maintained tools):
 - `conant_rechnung/fristzaehlung.py`
 - `conant_rechnung/mod4_test.py`

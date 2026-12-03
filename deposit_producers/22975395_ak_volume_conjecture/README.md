@@ -9,7 +9,7 @@ The FAMED checker itself is public in the deposit (`reproduce.py --full`). These
 Not shipped: the producer of `deposit_frisch.jsonl` (an input).
 
 ## Where the files are in this repository
-The scripts are in this folder, as they were run (paths as run, see the note on paths above, kept so the code is
+The scripts are in this folder, as they were run (prepared for release as `deposit_producers/README.md` describes, so the code is
 the code that produced the deposit; they are receipts, not maintained tools):
 - `deposit_builder/bau_deposit_ak.py`
 - `famed/gegenfall_4.py`

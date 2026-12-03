@@ -10,7 +10,7 @@ These are the original working files of the search, which the deposit does not i
 Paths: 17 of the 25 scripts import `site_config`; the two shell scripts keep the authors' defaults `${KNOT_PIPELINE_ROOT:-/media/squeezy/kauffman_storage}` and `${KNOT_PIPELINE_SAGE_ENV_BIN:-/home/squeezy/miniforge3/envs/sage_stable/bin}`, and the usage texts of `identifiziere_kandidaten.py` and `konstruktor2.py` name the authors' Sage interpreter; `rs5_ergebnis.json` and `paper_tabelle1.txt` are inputs that are not in this folder.
 
 ## Where the files are in this repository
-The scripts are in this folder, as they were run (paths as run, see the note on paths above, kept so the code is
+The scripts are in this folder, as they were run (prepared for release as `deposit_producers/README.md` describes, so the code is
 the code that produced the deposit; they are receipts, not maintained tools):
 - `abschluss.py`
 - `band_rand.py`

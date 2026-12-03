@@ -63,9 +63,9 @@ stage() { echo -e "\n\033[1;33m=== STAGE $1: $2 ===\033[0m"; CUR_STAGE=$1; ST[$1
 # stage() marks a stage running, ok() marks it ok, err() marks it failed and counts the error line; last call wins,
 # a stage still running at exit finished without an ok line (0a, 2a, 4a, 8) unless it is the one the abort hit;
 # the error count stays (stage 7: "ok" with errors = some enrichments failed). Stages never entered stay not_run.
-# Written in the EXIT trap, after stage 9 (which may move the folder): <knot>_run_status.json next to the invariants. A run
-# that aborts or is stopped by a signal also gets a provisional copy with its exit code at the start of stage 9, so the
-# file moves with the folder (03.12.2026); a normal run writes only the final file.
+# Written ONCE, in the EXIT trap, after stage 9 (which may move the folder and rename its files): <knot>_run_status.json
+# next to the invariants. Stage 9 first places an empty marker .pipeline_run_<pid>_<start> in the folder; the trap finds the
+# folder by it, writes the file there and removes the marker (03.12.2026). A run killed by SIGKILL writes none.
 # STRICT_EXIT=1: exit 4 when the run would exit 0 but any stage reported an error. Default stays 0 — stage 8a fails on
 # every run without Theta_numeric.sage (not distributed up to v1.11.0), and `pipeline_run.sh && next` must keep working.
 declare -A ST=() NE=()
@@ -120,11 +120,11 @@ run_stage9() {
     stage "9" "SORT + RENDER"
     local T9
     T9=$(date +%s)
-    # provisional status file (03.12.2026), only on the abort/signal path (PENDING_RC set by on_exit/on_signal): if stage 9
-    # moves the folder, the file goes with it, also for a run that aborted before stage 6 and so has no _complete.json to be
-    # found by. Not in a normal run: there stage 9 may rename the folder's files (KnotInfo hit), and a renamed provisional
-    # copy would stay beside the final file. Subshell, so the stage table here stays untouched.
-    if [ -n "${PENDING_RC:-}" ]; then ( write_run_status "$PENDING_RC" ) >/dev/null 2>&1 || true; fi
+    # run marker (03.12.2026): stage 9 may move the folder and rename the files that start with its name; this hidden file
+    # keeps its name, so the EXIT trap finds the folder by it (follow_moved_folder) and writes the status file there
+    if [ -n "${KNOT:-}" ] && [ -d "${PROJ_DIR:-/nonexistent}" ]; then
+        RUN_MARK=".pipeline_run_$$_$T9"; : > "$PROJ_DIR/$RUN_MARK" 2>/dev/null || RUN_MARK=""
+    fi
     local SORT_ARGS=()
     [ "${SORT_NO_RENDER:-0}" = "1" ] && SORT_ARGS+=(--no-render)
     [ "${SORT_DRY_RUN:-0}" = "1" ] && SORT_ARGS+=(--dry-run)
@@ -143,11 +143,15 @@ run_stage9() {
             SUMMARY=$PROJ_DIR/${KNOT}_summary.md
         fi
     fi
-    # follow the provisional status file when the folder moved and no _complete.json pointed to it (03.12.2026)
-    if [ -n "${KNOT:-}" ] && [ ! -d "${PROJ_DIR:-/nonexistent}" ]; then
-        local NEW_ST
-        NEW_ST=$(find "$(python3 -I "$SC_PY" --get GENERATED_KNOTS_DIR)" -name "${KNOT}_run_status.json" -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-) || NEW_ST=""
-        if [ -n "$NEW_ST" ]; then PROJ_DIR=$(dirname "$NEW_ST"); log "Folder moved → run status follows: $PROJ_DIR"; fi
+    follow_moved_folder
+}
+
+# the run folder after stage 9, found by the run marker (03.12.2026); called at the end of stage 9 and in the EXIT trap
+follow_moved_folder() {
+    if [ -n "${RUN_MARK:-}" ] && [ ! -f "${PROJ_DIR:-/nonexistent}/$RUN_MARK" ]; then
+        local NEW_MARK
+        NEW_MARK=$(find "$(python3 -I "$SC_PY" --get GENERATED_KNOTS_DIR)" -name "$RUN_MARK" 2>/dev/null | head -1) || NEW_MARK=""
+        if [ -n "$NEW_MARK" ]; then PROJ_DIR=$(dirname "$NEW_MARK"); log "Folder moved → run status follows: $PROJ_DIR"; fi
     fi
 }
 
@@ -157,7 +161,6 @@ on_exit() {
     if [ $rc -ne 0 ] && [ "$STAGE9_RAN" = "0" ]; then
         echo >&2
         err "Pipeline aborted (rc=$rc) — stage 9 cleanup runs anyway..."
-        PENDING_RC=$rc
         run_stage9 || true
     fi
     # rc first, then the status file (03.12.2026): written before, the file said "rc": 0 when STRICT_EXIT made the run exit 4
@@ -165,7 +168,9 @@ on_exit() {
         echo -e "\033[1;31m[PIPELINE ERROR]\033[0m STRICT_EXIT=1 and $N_ERR stage error(s) → exit 4 (mandatory data are saved; see ${KNOT:-}_run_status.json)" >&2
         rc=4
     fi
+    follow_moved_folder || true
     write_run_status $rc || true
+    [ -n "${RUN_MARK:-}" ] && rm -f "${PROJ_DIR:-/nonexistent}/$RUN_MARK" 2>/dev/null
     exit $rc
 }
 trap on_exit EXIT
@@ -180,7 +185,6 @@ on_signal() {
     local signame=$1
     local exitcode=$2
     FATAL_STAGE="$CUR_STAGE"
-    PENDING_RC=$exitcode   # the provisional status file carries the signal's code (03.12.2026)
     if [ "$STAGE9_RAN" = "0" ]; then
         echo >&2
         err "Signal $signame received — stage 9 cleanup (--no-render) running..."

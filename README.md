@@ -45,8 +45,8 @@ Stages 7, 8a, 8b and 9 are not fatal: the run goes on and the exit code stays 0.
 `<knot>_run_status.json` next to the invariants (per stage `ok`, `failed`, `skipped` or `not_run`, with the number of error
 lines, the fatal stage of an abort, and the exit code). A stage that logged an error and then finished (stages 7 and 9 do this)
 is listed as `ok` with `errors` above 0, so a caller tells a failed optional stage from success by `errors`; with
-`STRICT_EXIT=1` such a run exits 4 instead of 0, and the file says 4. A run that aborts before stage 6, or is stopped by a
-signal, also gets the file, in the folder that stage 9 moved it to; a run that stops at the start because it finds no `.fseries` (exit 2) writes none.
+`STRICT_EXIT=1` such a run exits 4 instead of 0, and the file says 4. A run that aborts, or is stopped by SIGHUP, SIGINT or
+SIGTERM, also gets the file, in the folder that stage 9 moved it to (a run killed by SIGKILL gets none); a run that stops at the start because it finds no `.fseries` (exit 2) writes none.
 
 **6D geometry cross-check** (separate from the stages above). `pipeline/sixd_scan.py` measures what the diagram throws away:
 curvature, torsion, writhe and average crossing number of the curve itself, from analytic Fourier derivatives.
@@ -138,8 +138,8 @@ Since v1.10.0 this repository also holds the code and data that produced the cor
 - `own_knots/`: the centrelines of the nine sculptures that generators and identity checks read (Always a Pleasure, Double-3,
   Irrational, Nitro, Ping-Pong, Proxima B, Sundown, Sundowner, Trainstation). Each file is identical to the download of the same
   sculpture on https://knot-structures.stainlesssteel4u.de/.
-- `deposit_producers/`: the scripts that computed the numbers in six Zenodo deposits, one folder per deposit. They are kept as
-  they were run; each folder's README says how its scripts find their paths.
+- `deposit_producers/`: the scripts that computed the numbers in six Zenodo deposits, one folder per deposit. They are the code that
+  was run, prepared for release; `deposit_producers/README.md` says what was changed.
 
 ## Install
 - An NVIDIA GPU with CUDA (scanner and tracker use CuPy).
@@ -327,17 +327,17 @@ to 0, and it has been kept.
   old default silently dropped crossings without a cluster match (in one generic projection every crossing is real); pipeline
   runs always passed 1.0 explicitly, so no result of a pipeline run changes — only bare calls of the module do.
   On 3.12.2026 (v1.11.2, after a full read of v1.11.1 by three readers), in both trees: `pipeline_run.sh` decides the exit code
-  before it writes `<knot>_run_status.json` (under `STRICT_EXIT=1` the file said 0 while the run exited 4), and a run that aborts
-  or is stopped by a signal writes a provisional status file with its exit code at the start of stage 9, which moves with the
-  folder, so a run that aborted before stage 6 also gets one (before, it got none); a normal run writes only the final file; `composite_knot_check.py` agrees with KnotInfo in every row of its built-in table: 5_2 and its mirror are not fibered and
+  before it writes `<knot>_run_status.json` (under `STRICT_EXIT=1` the file said 0 while the run exited 4), and stage 9 first puts an
+  empty marker file in the run folder, by which the exit trap finds the folder after stage 9 has moved it, so a run that aborted
+  before stage 6 also gets the file (before, it got none); `composite_knot_check.py` agrees with KnotInfo in every row of its built-in table: 5_2 and its mirror are not fibered and
   had a wrong Jones polynomial, and the rows `12n_837` and `12n_839` hold the mirror images of KnotInfo's knots and are now named
   `12n_837m` and `12n_839m` (the 25 records of 12n_837 and 12n_839 in the shipped `corpus_db.json` carry KnotInfo's chirality, and the
   check stores nothing in the corpus). Only in this repository: German messages
   and output values left in `pipeline_seal.py`, `mandatory_invariants.py`, `cert_failure.py`, `homfly_backfill.py`,
   `theta_pointeval_corpus.py`, `check_jones_in_distinct_groups.py`, `render_knot_blender.py`, `frankenstein_gate.py` and
-  `test_run_jobs_workertod.py` are now English (the authors' records keep the German values), except the verdicts of
-  `frankenstein_gate.py` (`OK_NUR_GEOMETRIE`, `OK_ALGEBRAISCH`, `WIDERSPRUCH_HYPERBOLISCH`), which its code compares and so keep
-  their names, and the note `werner` in the meta
+  `test_run_jobs_workertod.py` are now English (the authors' records keep the German values), except the values and keys
+  that `frankenstein_gate.py` writes to its registry and compares (verdicts such as `OK_NUR_GEOMETRIE`, `OK_ALGEBRAISCH`,
+  `WIDERSPRUCH_HYPERBOLISCH`; `trifft`, `weicht_ab`, `kein_sollwert`; `vol_weg`, `vol_gueltig`; the source note `(Ton+Punkt-Eval)`), and the note `werner` in the meta
   block of `pipeline/corpus_db.json` is translated.
   Only in this release, not in the authors' copy: the location changes of 3.11.2026 (under *Locations* above); the corpus layer reads English records since 3.11.2026 (`record_names.py`, above),
   `theta_crosscheck.py` writes its note "pathological Cs order" (e5218b0) and, since 3.11.2026, its message for a missing PD code in English; and, from 3.11.2026, `summary_writer.py`

@@ -17,9 +17,8 @@ The code is the code that was run, prepared for release: most comments, docstrin
 licence headers were added, and the authors' absolute paths were replaced by `site_config.ROOT` (or a `${KNOT_PIPELINE_ROOT:-…}`
 default in the shell scripts), except the interpreter paths `/home/squeezy/miniforge3/…` that seven Python files name in usage
 texts or messages and the `${KNOT_PIPELINE_SAGE_ENV_BIN:-…}` defaults of three shell scripts. The prepared copies were frozen on
-5 November 2026. After that, remaining German comments and messages were translated, and every file that went through this step
-was checked against its prepared copy to change nothing else (`tools/strict_equivalence.py`; per-file results in
-`TRANSLATION_CHECK.md`). Of the 56 scripts here, 36 went through that check (the 37th checked file is held back). Of the other 20,
+5 November 2026. After that, 37 Python files went through a second translation pass, and each was checked against its prepared
+copy to change nothing else (`tools/strict_equivalence.py`; per-file results in `TRANSLATION_CHECK.md`). Of the 56 scripts here, 36 went through that check (the 37th checked file is held back). Of the other 20,
 19 are byte-identical to the prepared copies; in the twentieth, `21933898_u_lower_bounds/myf_ebenen/nach_lauf2_zweite_schicht.sh`,
 a German log message in line 21 was translated on 6 November 2026, and nothing else in the file changed. The README of each folder with scripts says how they
 find their paths. The scripts are receipts, not maintained tools.

@@ -765,7 +765,7 @@ def setup_render(res: tuple[int, int], samples: int | None,
                     sys.stderr.write(f'[render] Cycles GPU: {dt} ({len(gpu_devs)} device(s))\n')
                     break
         except Exception as e:
-            sys.stderr.write(f'[render] GPU-Setup-Warnung: {e}\n')
+            sys.stderr.write(f'[render] GPU setup warning: {e}\n')
 
     sc.render.resolution_x = res[0]
     sc.render.resolution_y = res[1]

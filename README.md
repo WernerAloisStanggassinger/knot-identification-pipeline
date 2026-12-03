@@ -25,7 +25,8 @@ SnapPy's `verify_hyperbolicity()`; our part is the order in which it is tried on
 
 ## What it does
 `pipeline/pipeline_run.sh`, run inside a folder that holds one `.fseries`, goes through these stages:
-- **Preflight** — curve sanity, π-symmetry, target crossing count.
+- **Preflight** — reads the curve and classifies its π-symmetry (the target crossing count is estimated later, in stage 2a,
+  `detect_target.py`, from the tracked crossings).
 1. **Scanner** (GPU) — a camera flight of 131 072 view directions around the curve; every crossing of every projection.
 2. **Tracker** — follows each crossing across the views (density clustering in curve parameters).
    `pipeline/worldline_tracker.py` is a second, prototype tracker used by the authors' resolution sweeps: it takes one complete
@@ -40,10 +41,12 @@ SnapPy's `verify_hyperbolicity()`; our part is the order in which it is tried on
    KnotInfo, Fremlin and the SnapPy census.
 9. **Sort and render** — folder placement and a Blender render (`SKIP_SORT_RENDER=1` skips it).
 
-Stages 7, 8a, 8b and 9 are not fatal: the run goes on and the exit code stays 0. Since v1.11.0 every run also writes
+Stages 7, 8a, 8b and 9 are not fatal: the run goes on and the exit code stays 0. Since v1.11.0 a run also writes
 `<knot>_run_status.json` next to the invariants (per stage `ok`, `failed`, `skipped` or `not_run`, with the number of error
-lines, the fatal stage of an abort, and the exit code), so a caller can tell a failed optional stage from success; with
-`STRICT_EXIT=1` such a run exits 4 instead of 0.
+lines, the fatal stage of an abort, and the exit code). A stage that logged an error and then finished (stages 7 and 9 do this)
+is listed as `ok` with `errors` above 0, so a caller tells a failed optional stage from success by `errors`; with
+`STRICT_EXIT=1` such a run exits 4 instead of 0, and the file says 4. A run that stops before stage 6 also gets the file, in the
+folder that stage 9 moved it to; a run that stops at the start because it finds no `.fseries` (exit 2) writes none.
 
 **6D geometry cross-check** (separate from the stages above). `pipeline/sixd_scan.py` measures what the diagram throws away:
 curvature, torsion, writhe and average crossing number of the curve itself, from analytic Fourier derivatives.
@@ -84,7 +87,8 @@ passes it, tiers 0 and 1 of `frankenstein_gate.py` raise no flag (tier 1, with `
 det = 3; re-measured 3 November 2026), `identify_torus_knot.py` gives T(2,3)
 and `composite_knot_check.py` runs through.
 Three English names also occur untranslated in the authors' records (`proof`, `route`, `exact`) and are not mapped back.
-`frankenstein_gate.py --guard-new` (tier 2) needs a module of the authors' that is not in this repository; tiers 0 and 1 run as released.
+`frankenstein_gate.py --guard-new` (tier 2) reads the `.fseries` file in each record's folder, so on the shipped `corpus_db.json`,
+whose paths are the authors', it finds none; its modules are all in this repository. Tiers 0 and 1 run as released.
 
 **Blind test.** During identification no knot table is consulted: `pipeline_seal.py` blocks the table lookups of SnapPy,
 spherogram and Sage. Tables are read only in stage 8, to compare.
@@ -148,7 +152,7 @@ Since v1.10.0 this repository also holds the code and data that produced the cor
 - θ in stage 8a: by default the stage calls `Theta_numeric.sage`, our modification of Bar-Natan–van der Veen's `Theta.sage`.
   It is included since v1.11.1, in `third_party/bar_natan_theta/` (with the authors' permission of 11 November 2026, see `NOTICE.md`
   there and `THIRD_PARTY.md`); in the `portable` profile `THETA_DIR` points to that folder, so stage 8a runs.
-  `THETA_SYMBOLIC=1` uses the authors' `Theta.sage` instead (not included; download it into the same folder; symbolic, so for small diagrams only).
+  `THETA_SYMBOLIC=1` uses Bar-Natan and van der Veen's `Theta.sage` instead (not included; download it into the same folder; symbolic, so for small diagrams only).
 - `python3 pipeline/site_config.py` shows where the pipeline will look for everything (`KNOT_PIPELINE_<NAME>` overrides one location).
 
 ## Run
@@ -160,8 +164,10 @@ bash /path/to/knot-identification-pipeline/pipeline/pipeline_run.sh
 `examples/trefoil.fseries` is a small example curve. On the authors' machine (RTX 3070) a typical knot takes about six minutes.
 The main result is `<knot>_mandatory_invariants_complete.json` plus `<knot>_summary.md`; `<knot>_run_status.json` says
 which stages ran and how they ended. Exit codes: 0 done (even when a non-fatal stage failed), 2 usage, 3 a fatal stage failed,
-4 only with `STRICT_EXIT=1` when the run would have exited 0 but a stage reported an error. Up to v1.11.0 `Theta_numeric.sage`
-was not shipped and stage 8a failed on every outside run, which is why the default stays 0.
+4 only with `STRICT_EXIT=1` when the run would have exited 0 but a stage reported an error; a run stopped by a signal exits
+129, 130 or 143, and a command that fails outside the guarded steps ends the run under `set -e` with its own code (usually 1).
+Up to v1.11.0 `Theta_numeric.sage` was not shipped and stage 8a failed on every outside run; that is why the default was set
+to 0, and it has been kept.
 
 ## How this release relates to the code that produced the results
 - **Two code trees, on purpose.** "The authors' copy" in this README is a living tree, not only a historical state: the authors
@@ -184,11 +190,13 @@ was not shipped and stage 8a failed on every outside run, which is why the defau
     with a message); `build_corpus_db.py` takes `new_found_knots/` from `GENERATED_KNOTS_DIR`. These path changes are made only in
     this release (the authors' copy keeps its fixed paths, which are the `authors` profile); against the tags
     `proven-equivalent-sixd-20261029` and `proven-equivalent-corpus-20261029` they show as program changes.
-    `frankenstein_gate.py` still reads two places of the authors' layout: the module that `--guard-new` needs (above) and the
+    `frankenstein_gate.py` still reads two places of the authors' layout: the record folders whose `.fseries` `--guard-new` reads (above) and the
     result files of the authors' audit of 4 June 2026 for its one-off option `--seed-registry`; neither exists under `portable`.
-    Under `authors` every path is the same as before. Checked: with `portable`, the trefoil record written by the released pipeline
+    Under `authors` every path is the same as before. Checked on 3 November 2026: with `portable`, the trefoil record written by the released pipeline
     into `output/` goes through `build_corpus_db.py` (c = 3, det = 3, torus knot T(2,3), KnotInfo match 3_1) and
-    `label_distinct_knots.py` (1 record, 1 distinct knot). `tools/path_equivalence.py` checks that `ROOT` was replaced cleanly; it does
+    `label_distinct_knots.py` (1 record, 1 distinct knot). Since v1.10.0 ships `proven_distinctions.json`,
+    `label_distinct_knots.py` asserts that both knots of every proven distinction are in the corpus, so on a corpus of the
+    trefoil alone it now stops with an `AssertionError`. `tools/path_equivalence.py` checks that `ROOT` was replaced cleanly; it does
     not check that both profiles point to the same place.
   - *Certificates in the corpus.* `build_corpus_db.py` takes `c_exact`, `vol_valid` and `hyperbolicity_proof` from blocks
     `_CROSSING_EXACTNESS_*` and `_HYPERBOLICITY_CERT_*` inside a record. The authors write these blocks with a tool of theirs that is
@@ -224,8 +232,8 @@ was not shipped and stage 8a failed on every outside run, which is why the defau
     exponent box from bounds measured on 178 knots against Regina; both are then checked against fresh evaluation points, the
     determinant and the Alexander polynomial. That makes a wrong polynomial very unlikely but is not a proof: `stable` is not a
     coefficient-bound certificate, and the box has no general derivation here.
-    Only in this release: stage 8a says plainly that `Theta_numeric.sage` is missing (it is not distributed; `THETA_SYMBOLIC=1`
-    uses `Theta.sage`); the summary leaves `chern_simons` empty for a non-hyperbolic knot (the record keeps SnapPy's raw number);
+    Only in this release: stage 8a says plainly that `Theta_numeric.sage` is missing (up to v1.11.0 it was not distributed;
+    `THETA_SYMBOLIC=1` uses `Theta.sage`); the summary leaves `chern_simons` empty for a non-hyperbolic knot (the record keeps SnapPy's raw number);
     three remaining German messages are English ("Consistency", "Certificates", and "determined" in
     `unknotting_number_assignment_basis`); `build_corpus_db.py` prints its help for `--help` instead of starting a build (without arguments it builds as before); knotpy, which is not on PyPI,
     is pinned to its GitHub commit in `environments/base.txt`.
@@ -249,7 +257,7 @@ was not shipped and stage 8a failed on every outside run, which is why the defau
   structurally. **On today's tree the gate is red against that tag**, and it is meant to be read with the changes since:
   `python3 -I tools/map_equivalence.py proven-equivalent-20261027 --rename pipeline/pflicht_invarianten.py=pipeline/mandatory_invariants.py …`
   (the seven renames listed under `files` in `tools/translation_table.json`; without them it also reports those seven files as
-  missing) reports 49 problems on the tree of this release (3 November 2026): 25 are the German keys that the corpus layer keeps on
+  missing) reported 49 problems on the tree of 3 November 2026: 25 were the German keys that the corpus layer keeps on
   purpose (`pflichtliste`, `DIAGRAMM`, `HYPERBOLISCH`, file-name patterns, and `pflicht_json` / `source_pflicht_json` in the output of
   `identify_torus_knot.py`), two of them in `record_names.py`, which maps English records onto exactly these names; 3 more German
   keys inside the corpus layer (`quelle` in `label_distinct_knots.py`, `fehler` twice in `regina_bridge.py`, which only the corpus
@@ -257,7 +265,9 @@ was not shipped and stage 8a failed on every outside run, which is why the defau
   name `SIXD_DIR`, 29.10., and the names `BACKUP_DIR` and `THETA_DB`, 3.11.); 15 more are the fixes of 3.11. after outside reviews, in eight files (`pipeline_crosscheck.py`, `summary_writer.py`,
   `sort_and_render.py`, `alex_point.py`, `fox_milnor.py`, `homfly_crosscheck.py`, `mandatory_invariants.py`, `slice_verdict.py`),
   all described above; four of the eight messages for `homfly_crosscheck.py` are about identifiers and come from its one changed
-  comparison line (`ok = (dh == det_rec)` instead of a tolerance). The gate has been red against this tag since the corpus layer came in (release v1.1.0). The files added
+  comparison line (`ok = (dh == det_rec)` instead of a tolerance). On the tree of v1.11.2 (3 December 2026) the same call
+  reports 185 problems and prints the first 60: 37 are German keys kept in files under `machines/` and `deposit_producers/`
+  (added in v1.10.0 as they were run), 23 are in `pipeline/`. The gate has been red against this tag since the corpus layer came in (release v1.1.0). The files added
   on 29.10. have their own proofs, described below. The deliberate counter-cases the gates were tested with (25 and 22,
   named in the commit messages) are not in this repository. Since 3 November 2026 the gate refuses an unknown or empty revision instead of reporting it as
   equivalent and writing an empty translation table.
@@ -269,7 +279,11 @@ was not shipped and stage 8a failed on every outside run, which is why the defau
   results before and after (45 of 45 checks).
 - **3 November 2026, one program change in the pipeline:** `pipeline/pd_to_theta_input.py` now refuses a PD code with a
   Reidemeister-I kink (a crossing whose 4-tuple repeats a label) with `ValueError`, because θ came out wrong on such diagrams (99 of 160 enlarged test diagrams, all of them with a kink of the
-  kind described below; details in `research/theta_census_gpu/README.md`). Its self-test also checks the refusal. Otherwise the module is unchanged: it is EQUIVALENT
+  kind described below; details in `research/theta_census_gpu/README.md`). Its self-test also checks the refusal. **4 November 2026 (v1.9.1), a second refusal in the same function:** the PD labels
+  must be exactly 1..2n (1-based, as KnotTheory and KnotInfo write them); a 0-based PD, such as SnapPy's `PD_code()`, was
+  silently mis-converted (rotation vector off by two, Δ asymmetric by a unit; found on K12n55/K12n223). The pipeline's own
+  PD codes are 1-based, so no value it computes changes; the copy in `research/theta_census_gpu/` and the authors' copy carry
+  the same check. Apart from these two refusals the module is unchanged: it is EQUIVALENT
   (`tools/strict_equivalence.py`) to the authors' copy, which carries the same guard. `theta_crosscheck.py` and
   `theta_numeric_crosscheck.py` call it without catching the error, so on a kinked diagram they now stop with that message
   instead of possibly writing a wrong θ; in a pipeline run that is a failed stage 8a, which is reported and counted, and the run
@@ -312,12 +326,23 @@ was not shipped and stage 8a failed on every outside run, which is why the defau
   in both trees: the default of `kinematic_resolve.py --match-tolerance` went from 0.02 to 1.0, because a bare call with the
   old default silently dropped crossings without a cluster match (in one generic projection every crossing is real); pipeline
   runs always passed 1.0 explicitly, so no result of a pipeline run changes — only bare calls of the module do.
+  On 3.12.2026 (v1.11.2, after a full read of v1.11.1 by three readers), in both trees: `pipeline_run.sh` decides the exit code
+  before it writes `<knot>_run_status.json` (under `STRICT_EXIT=1` the file said 0 while the run exited 4), and stage 9 first
+  writes a provisional status file that moves with the folder, so a run that stopped before stage 6 also gets one (before, it got
+  none); `composite_knot_check.py` agrees with KnotInfo in every row of its built-in table: 5_2 and its mirror are not fibered and
+  had a wrong Jones polynomial, and the rows `12n_837` and `12n_839` hold the mirror images of KnotInfo's knots and are now named
+  `12n_837m` and `12n_839m` (no record of the shipped `corpus_db.json` uses these rows). Only in this repository: German messages
+  and output values left in `pipeline_seal.py`, `mandatory_invariants.py`, `cert_failure.py`, `homfly_backfill.py`,
+  `theta_pointeval_corpus.py`, `check_jones_in_distinct_groups.py`, `render_knot_blender.py`, `frankenstein_gate.py` and
+  `test_run_jobs_workertod.py` are now English (the authors' records keep the German values), and the note `werner` in the meta
+  block of `pipeline/corpus_db.json` is translated.
   Only in this release, not in the authors' copy: the location changes of 3.11.2026 (under *Locations* above); the corpus layer reads English records since 3.11.2026 (`record_names.py`, above),
   `theta_crosscheck.py` writes its note "pathological Cs order" (e5218b0) and, since 3.11.2026, its message for a missing PD code in English; and, from 3.11.2026, `summary_writer.py`
   leaves `chern_simons` empty for a non-hyperbolic knot, `pipeline_run.sh` names a missing `Theta_numeric.sage`, three messages are
   English (`build_corpus_db.py`, `mandatory_invariants_extra.py`, `enrich_unknotting_signed_gauss.py`) and `build_corpus_db.py`
   prints its help for `--help` instead of starting a build. Results the authors computed before such
-  a change came from the code before it. The kink guard only adds a refusal: on a diagram it accepts, the conversion is unchanged.
+  a change came from the code before it. The two guards of `pd_to_theta_input.py` (kink, 3.11.; labels 1..2n, 4.11.) only add refusals: on a diagram they accept, the
+  conversion is unchanged.
   `pipeline_run.sh`, `mem_watchdog.sh` and `proof_register.json` were translated in the same steps as the 43 modules; they are not
   Python, so the equivalence gates do not cover them.
 - The eight 6D modules (`canonical_flow.py`, the five `sixd_*.py`, `calibrate_full_corpus_robust.py`, `test_run_jobs_workertod.py`;

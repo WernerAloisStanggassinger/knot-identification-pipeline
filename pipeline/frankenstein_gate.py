@@ -846,8 +846,8 @@ def cmd_guard_new(jobs):
             mark = ("✓" if res["verdict"] in ("OK", "OK_ALGEBRAISCH")
                     else "◐" if res["verdict"] == "OK_NUR_GEOMETRIE" else "🚩")
             print(f"  {mark} {stem}: {res['verdict']}  "
-                  f"vol={res.get('vol','?')}(soll {res.get('record_vol','?')}) "
-                  f"det={res.get('det','?')}(soll {res.get('record_det','?')}) "
+                  f"vol={res.get('vol','?')}(expected {res.get('record_vol','?')}) "
+                  f"det={res.get('det','?')}(expected {res.get('record_det','?')}) "
                   f"|sig|={res.get('abs_sig','?')}")
             if res["verdict"] not in ("OK", "OK_ALGEBRAISCH", "OK_NUR_GEOMETRIE"):
                 rc = 1

@@ -7,10 +7,10 @@
 # Part of the Knot-Identification Pipeline.
 """pd_to_theta_input.py
 
-PD code -> (Cs, phi) converter for van der Veen's Theta.sage
-(Bar-Natan/van der Veen, "Perturbed Gaussian generating series").
+PD code -> (Cs, phi) converter for Theta.sage, the Sage program of Bar-Natan and
+van der Veen for their invariant Theta (arXiv:2509.18456).
 
-Background (Discovery #133):
+Background:
  - Theta.sage expects input `[Cs, phi]` where
      * Cs is an n x 3 crossing matrix with rows (sign, i, j),
        sign in {+1, -1}, i = half-strand index of the incoming over-strand,

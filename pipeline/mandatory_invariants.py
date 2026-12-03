@@ -650,7 +650,7 @@ def homfly_fallback_level(report, point_eval):
     if a.get('homfly_polynomial'):
         return                                   # regina delivered
     if os.environ.get('HOMFLY_FALLBACK', '1') == '0':
-        a['homfly_gap'] = {'cause': 'per HOMFLY_FALLBACK=0 abgeschaltet'}
+        a['homfly_gap'] = {'cause': 'switched off by HOMFLY_FALLBACK=0'}
         return
 
     w, n = d.get('braid_word'), d.get('braid_n_strands')
@@ -695,7 +695,7 @@ def homfly_fallback_level(report, point_eval):
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=latch)
     except subprocess.TimeoutExpired:
-        a['homfly_gap'] = {'cause': f'Riegel {latch}s erreicht',
+        a['homfly_gap'] = {'cause': f'time limit {latch}s reached',
                               'route': 'hecke_f_p'}
         print(f"  Time limit {latch}s reached — gap labelled, run continues")
         return

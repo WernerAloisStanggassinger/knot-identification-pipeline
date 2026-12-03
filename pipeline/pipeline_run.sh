@@ -65,7 +65,7 @@ stage() { echo -e "\n\033[1;33m=== STAGE $1: $2 ===\033[0m"; CUR_STAGE=$1; ST[$1
 # the error count stays (stage 7: "ok" with errors = some enrichments failed). Stages never entered stay not_run.
 # Written ONCE, in the EXIT trap, after stage 9 (which may move the folder): <knot>_run_status.json next to the invariants.
 # STRICT_EXIT=1: exit 4 when the run would exit 0 but any stage reported an error. Default stays 0 — stage 8a fails on
-# every run without Theta_numeric.sage (not distributed), and `pipeline_run.sh && next` must keep working.
+# every run without Theta_numeric.sage (not distributed up to v1.11.0), and `pipeline_run.sh && next` must keep working.
 declare -A ST=() NE=()
 CUR_STAGE=""
 FATAL_STAGE=""
@@ -118,6 +118,9 @@ run_stage9() {
     stage "9" "SORT + RENDER"
     local T9
     T9=$(date +%s)
+    # provisional status file (03.12.2026): if stage 9 moves the folder, the file goes with it, also for a run that stopped
+    # before stage 6 and so has no _complete.json to be found by; subshell, so the stage table here stays untouched
+    ( write_run_status "${PENDING_RC:-0}" ) >/dev/null 2>&1 || true
     local SORT_ARGS=()
     [ "${SORT_NO_RENDER:-0}" = "1" ] && SORT_ARGS+=(--no-render)
     [ "${SORT_DRY_RUN:-0}" = "1" ] && SORT_ARGS+=(--dry-run)
@@ -136,6 +139,12 @@ run_stage9() {
             SUMMARY=$PROJ_DIR/${KNOT}_summary.md
         fi
     fi
+    # follow the provisional status file when the folder moved and no _complete.json pointed to it (03.12.2026)
+    if [ -n "${KNOT:-}" ] && [ ! -d "${PROJ_DIR:-/nonexistent}" ]; then
+        local NEW_ST
+        NEW_ST=$(find "$(python3 -I "$SC_PY" --get GENERATED_KNOTS_DIR)" -name "${KNOT}_run_status.json" -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-)
+        if [ -n "$NEW_ST" ]; then PROJ_DIR=$(dirname "$NEW_ST"); log "Folder moved → run status follows: $PROJ_DIR"; fi
+    fi
 }
 
 on_exit() {
@@ -144,13 +153,15 @@ on_exit() {
     if [ $rc -ne 0 ] && [ "$STAGE9_RAN" = "0" ]; then
         echo >&2
         err "Pipeline aborted (rc=$rc) — stage 9 cleanup runs anyway..."
+        PENDING_RC=$rc
         run_stage9 || true
     fi
-    write_run_status $rc || true
+    # rc first, then the status file (03.12.2026): written before, the file said "rc": 0 when STRICT_EXIT made the run exit 4
     if [ $rc -eq 0 ] && [ "${STRICT_EXIT:-0}" = "1" ] && [ "$N_ERR" -gt 0 ]; then
-        err "STRICT_EXIT=1 and $N_ERR stage error(s) → exit 4 (mandatory data are saved; see ${KNOT:-}_run_status.json)"
+        echo -e "\033[1;31m[PIPELINE ERROR]\033[0m STRICT_EXIT=1 and $N_ERR stage error(s) → exit 4 (mandatory data are saved; see ${KNOT:-}_run_status.json)" >&2
         rc=4
     fi
+    write_run_status $rc || true
     exit $rc
 }
 trap on_exit EXIT
@@ -448,7 +459,7 @@ if [ "$SKIP_S4" = "1" ]; then
 else
     stage "4" "AGGRESSIVE-SIMPLIFY — multi-frame sweep"
     T4=$(date +%s)
-    # OOM brake stage 4 (hole A2, OOM 2026-07-01, Hard Rule 6 exception):
+    # OOM brake stage 4 (hole A2, OOM 2026-07-01, exception to running at full load):
     # aggressive_simplify reads crossings.parquet (here 641 MB) into the
     # main process and forks it via mp.Pool(--processes) → every worker
     # COW-balloons to several GB on dense diagrams. At c=42 (raw
@@ -509,7 +520,7 @@ else
         || { err "Stage 4a (Merge-Aggressive) failed"; exit 3; }
 fi
 
-fi  # Ende POLYGON_PD-Verzweigung (Rezept #3)
+fi  # end of the POLYGON_PD branch (recipe #3)
 
 # ─────────────────────────────────────────────
 # 5. Mandatory invariants (mandatory_invariants; level 4 in the doctrine)
@@ -568,7 +579,7 @@ fi
 # ─────────────────────────────────────────────
 stage "6" "MANDATORY-EXTRA — khovanov, length_spectrum, s, unknotting, kauffman"
 T6=$(date +%s)
-# OOM brake (hole A, OOM 2026-07-01, Hard Rule 6 exception = documented path):
+# OOM brake (hole A, OOM 2026-07-01, exception to running at full load = documented path):
 # the unknotting pool in mandatory_invariants_extra grows on densified
 # high-c knots to 5-9 GB/worker → 12 workers are guaranteed to blow 32 Gi. Throttle
 # the worker count by crossing number (TARGET≈c). Env MANDATORY_EXTRA_PROCESSES
@@ -576,7 +587,7 @@ T6=$(date +%s)
 if [ -n "${MANDATORY_EXTRA_PROCESSES:-}" ]; then
     PE_PROC="$MANDATORY_EXTRA_PROCESSES"          # only for the log; the script reads the env itself
 elif ! [[ "${TARGET:-}" =~ ^[0-9]+$ ]]; then
-    PE_PROC=12                                   # TARGET unbekannt → alter Default
+    PE_PROC=12                                   # TARGET unknown → old default
 elif [ "$TARGET" -gt 36 ]; then
     PE_PROC=2
 elif [ "$TARGET" -gt 30 ]; then

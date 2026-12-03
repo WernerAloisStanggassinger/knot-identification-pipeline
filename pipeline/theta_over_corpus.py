@@ -34,7 +34,7 @@ DB     = Path(site_config.PIPELINE_DIR) / "corpus_db.json"
 SIMPPD = ROOT / "claude_setup/tmp_durable/r3_dense_simppd.json"
 DENSE_THETA = ROOT / "claude_setup/tmp_durable/r3_dense_theta_DONE.json"
 OUT    = ROOT / "claude_setup/tmp_durable/theta_over_corpus_RESULTS.json"
-# ANTI-LOOP (Werner "wir duerfen nicht schleifen" (EN: we must not loop)): persistent "already
+# ANTI-LOOP (Werner: "we must not loop"): persistent "already
 # tried" marker, written BEFORE every theta computation. If the box crashes (OOM
 # at c144/149), --resume sees "attempted" and skips -> no reloop.
 ATTEMPTED = ROOT / "claude_setup/tmp_durable/theta_over_corpus_ATTEMPTED.json"

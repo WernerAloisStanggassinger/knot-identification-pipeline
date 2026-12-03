@@ -1,8 +1,10 @@
 # data/ — how to build the data the pipeline reads
 
 Nothing here is shipped as data: the tables belong to their authors, and the camera flight is regenerated. Each recipe writes to the
-location that `pipeline/site_config.py` expects in its portable profile. KnotInfo and Fremlin are read **only** by the cross-check
-stage 8b, after the knot has been identified (blind test).
+location that `pipeline/site_config.py` expects in its portable profile. In the identification stages
+(1–8a) no knot table is read; KnotInfo and Fremlin come in at the cross-check stage 8b, after the knot has been identified (blind
+test). Outside the stages, the corpus check `composite_knot_check.py` has a short built-in list of KnotInfo values and reads
+`knotinfo_lib_c13.json` if present (not shipped), and `research/kauffman_polynomial` reads `database_knotinfo` for its calibration.
 
 ## Camera flight (`data/camera_131072.npz`, needed by the scanner)
 ```

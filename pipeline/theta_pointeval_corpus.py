@@ -36,7 +36,7 @@ def main():
     for j in jobs:
         stem = j["stem"]
         if "pd" not in j:
-            lits[stem] = {"error": j.get("error", "kein PD")}
+            lits[stem] = {"error": j.get("error", "no PD")}
             continue
         try:
             cs, phi = pd_to_cs_phi([list(t) for t in j["pd"]])

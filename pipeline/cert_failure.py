@@ -74,7 +74,7 @@ def eskalation_laut(M0, bauen, log):
                 return True, cert, 'canonical_retriangulation'
         except Exception as e:
             log(f"    {stempel()} Stage 4  canonical_retri.  error {type(e).__name__}: {e}")
-    return False, None, 'voll eskaliert, nicht zertifiziert'
+    return False, None, 'fully escalated, not certified'
 
 
 def zert(pfad, stem, sek=3600):

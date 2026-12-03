@@ -135,7 +135,7 @@ def seal_snappy():
     snappy.Manifold.__init__ = sealed_init
 
     snappy.Manifold.identify = _blocked_factory(
-        "Pipeline-Seal: snappy.Manifold.identify() blockiert (Census-DB-Lookup)."
+        "Pipeline seal: snappy.Manifold.identify() blocked (census DB lookup)."
     )
 
     for census_attr in ('OrientableClosedCensus', 'NonorientableClosedCensus',

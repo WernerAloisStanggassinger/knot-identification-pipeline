@@ -6,7 +6,7 @@ Deposit: "Priority deposit v5: 338 positive amphicheiral hyperbolic knots whose 
 - `conant_rechnung/fristzaehlung.py`: count of candidates that were never evaluated (2586, `BELEG_zahlen_deposit_v3.md:146`).
 - `conant_rechnung/turm.py` + `turm_a4_keyed.py` (run with `A_MIN=2`), with helpers `turm_lauf.py` and `mod4_test.py`: the Theorem 7.1 quotient tower (P1/P2/P3 315/315, `konversationen/conant/BELEG_zahlen_nachfassen_20260729.md:147-158`). `turm_lauf.py` on its own is the earlier 250-knot run (`konversationen/conant/rechnung/BEFUND_lc_mod4_mechanismus_20260801.md:7`). The deposit itself mentions the tower only in `HOCHLADEN_v5/NOTE.md:112`.
 Not here: the second Alexander computation, the symmetry-type reading and the splitting decision. No receipt names their scripts. The v4/v5 data path (`V4_338_20261019/`, `lc_strasse_20261019/`) is out of scope.
-Hard-coded absolute paths (`/media/squeezy/...`, `/home/squeezy/...`) have been left as they are: this is the code as it was run.
+The scripts build their paths from `site_config.ROOT`; no absolute path of the authors is left in them.
 
 ## Where the files are in this repository
 The scripts are in this folder, as they were run (paths inside them are the authors' paths of 2026, kept so the code is

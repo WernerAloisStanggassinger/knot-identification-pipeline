@@ -14,7 +14,7 @@ by the machine itself.
   - 62 machines import the shared helpers in `machine_common.py`: the embedding report and polyline → `.fseries`.
   - Only machine 81 uses `machine_topo_gate.py`.
 - **`the_knotfamily_machine/`** holds 34 family generators (`make_family*.py`) and `make_connectsum_ring.py`.
-  - Its `fseries_io.py` is used throughout: by `machine_common.py`, and directly by 9 machines. Machines import it from this
+  - Its `fseries_io.py` is used throughout: by `machine_common.py`, and directly by 20 machines (9 import it as `fseries_io`, 11 as `the_knotfamily_machine.fseries_io`). Machines import it from this
     sibling folder, so the folder has to stay here.
   - `knot_machine.py` is used only inside the folder, and by `pipeline/r3_polygon_regina_det.py`.
   - `double3_module_extracted.npy` comes from the sculpture Double-3 and carries its own © notice.
@@ -97,13 +97,18 @@ both environments. Curves made before that date cannot be reproduced bit for bit
 
 ## German strings
 
-Comments, docstrings and messages are translated into English. Some data values stay German, for example rejection reasons,
+Comments, docstrings and messages are translated into English, with the exceptions in this section. Some data values stay German, for example rejection reasons,
 verdict labels and dict keys such as `"rejected": "embedding gate (Voll-Auflösung)"` or `urteil = "EINGEBETTET"`. They are
 written into result files that the rest of the pipeline and the published corpus read, so translating them would change the
 data. The same holds for a few short labels inside f-strings.
 Two assertion messages also stay German, because the equivalence gate compares them as code: `21er-Geist fehlt` in machine 114
 ("the ghost knot of machine 21 is missing": run machine 21's demo first) and `Richtungs-Tripel muss teilerfremd sein` in machine 57
-("the direction triple must be coprime").
+("the direction triple must be coprime"). The three identity checks in `trainstation_sundown_isometry_20260917/` print their
+result line as `ERGEBNIS` ("result") and label counter-cases `GEGENFALL` ("counter-case"), as `_receipts_20261105/identity_checks_post_port_20261106.log` shows.
+
+The machines' docstrings and demo messages keep the working vocabulary of the time they were built: "firing" or "ignition" means running a
+machine's curves through the pipeline, and "not before Monday" refers to the planned start of those first runs; a "bet" is the outcome a machine was built to test. The `.txt` notes in some machine folders (for example 32, 47 and 80) are
+design notes of that time, kept as written.
 
 ## Names
 Folder and file names are English. On 6 November 2026 these were renamed, and every reference to them inside `machines/` was

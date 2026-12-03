@@ -21,7 +21,7 @@ def dies_once(job):
             time.sleep(0.3)
             os.kill(os.getpid(), signal.SIGTERM)   # earlyoom equivalent
             time.sleep(5)
-        return job[0], 0.1, False, f"CONVERGED {job[0]} (zweiter Versuch)"
+        return job[0], 0.1, False, f"CONVERGED {job[0]} (second attempt)"
     return well_behaved(job)
 
 def dies_always(job):

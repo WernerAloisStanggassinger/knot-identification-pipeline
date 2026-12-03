@@ -120,7 +120,7 @@
       "rule": "hyperbolic + no table hit, but c>=21 NOT proven",
       "warum": "The prime knots are enumerated up to AND INCLUDING c=20 (Thistlethwaite, Algebraic & Geometric Topology 25 (2025) 329-344; 1,847,319,428 items). These knots therefore lie in a COMPLETELY tabulated range — that we do not find them is a statement about our tables, not about the knots. The c=20 data are not public; Burton's census up to c=19 is here, the comparison against c=19 was still outstanding on 04.09.2026.",
       "schranke": "TWO routes, the larger wins (field c_lower_bound_proven, provenance in c_lower_bound_via): span V(K) <= c (Kauffman-Murasugi-Thistlethwaite) AND c >= 2g+1 (Seifert algorithm, only with HFK-exact genus; genus route built in 2026-09-05 on Werner's go)",
-      "werner": "untere schranke = k 20. no novelty. (2026-09-04) · genus. (2026-09-05)"
+      "werner": "(translated from German) lower bound = k 20. no novelty. (2026-09-04) · genus. (2026-09-05)"
     },
     "distinct_unresolved_alternating_c_le_24": {
       "count": 34,

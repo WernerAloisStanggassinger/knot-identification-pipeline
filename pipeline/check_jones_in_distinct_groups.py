@@ -82,10 +82,10 @@ def selbsttest():
         ist = spanne(s)
         gut = ist == soll
         ok &= gut
-        print(f"[{'OK ' if gut else 'ROT'}] {was:<38} span {ist} (expected {soll})")
+        print(f"[{'OK ' if gut else 'RED'}] {was:<38} span {ist} (expected {soll})")
     # falsified probe: two polynomials of equal span, different coefficients
     gleich = spanne("x^4-x^2+1") == spanne("x^4-7x^2+1")
-    print(f"[{'OK ' if gleich else 'ROT'}] equal span with different coefficients -> "
+    print(f"[{'OK ' if gleich else 'RED'}] equal span with different coefficients -> "
           f"span alone does NOT decide (hence second stage)")
     ok &= gleich
     print(f"Self-test: {'ALL GREEN' if ok else '🔴 RED'}\n")

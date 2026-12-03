@@ -24,7 +24,7 @@ kernel against Sage over ℚ on 400 knots with 3 to 11 crossings, the whole chai
 (below). p = 2147483629.
 
 The flagged knots are then computed exactly over ℚ with our numerical version `Theta_numeric.sage` of Bar-Natan and van der
-Veen's program (not included, see `THIRD_PARTY.md`).
+Veen's program (`third_party/bar_natan_theta/`, included since v1.11.1; see `THIRD_PARTY.md`).
 
 ## Files
 | File | What it does |
@@ -90,5 +90,6 @@ three changed as follows in that release, and in nothing else:
 
 Since 3 November 2026 three files differ in code as well: `pd_to_theta_input.py` has the kink guard described above (a check and a
 `raise` at the start of `pd_to_cs_phi`, and a check in its self-test that a kinked PD is refused; the same in
-`pipeline/pd_to_theta_input.py`), `theta_gpu_census.py` has the `--values` option (argument parsing and the writer of the values
+`pipeline/pd_to_theta_input.py`) and, since 4 November 2026, a second refusal there: PD labels must be exactly 1..2n
+(a 0-based PD such as SnapPy's `PD_code()` was silently mis-converted; the census scripts add 1 to SnapPy's codes), `theta_gpu_census.py` has the `--values` option (argument parsing and the writer of the values
 file), and `theta_modp.py` adds the matrix entries instead of setting them (`_A()` and the GPU `build()`, described above).

@@ -137,20 +137,20 @@ def main():
             'datum': a.datum,
             'weg': e.get('weg') or
                    'signed_gauss -> regina.Link.fromSignedGauss -> simplify() -> homfly()',
-            'konvention': 'regina AZ, Variablen gedruckt als x=a, y=z',
+            'konvention': 'regina AZ, variables printed as x=a, y=z',
             'warum_fehlte_es': e.get('warum_fehlte_es') or
-                               ('Lauf im point_eval-Modus: die exponentiellen '
-                                'regina-Zeilen (homfly/jones/bracket) wurden gar '
+                               ('run in point_eval mode: the exponential '
+                                'regina lines (homfly/jones/bracket) were '
                                 'not sent along in the first place — skipped, not '
-                                'gescheitert.'),
-            'zeuge_1': f"det aus HOMFLY |P(1,2i)| = {r['det_homfly']:.0f}",
-            'zeuge_2': f"Determinante im Record = {r['det_record']}",
+                                'failed.'),
+            'zeuge_1': f"det from HOMFLY |P(1,2i)| = {r['det_homfly']:.0f}",
+            'zeuge_2': f"determinant in the record = {r['det_record']}",
             'zeuge_3': (f"|Alexander(-1)| = {r['det_alexander']}"
                         if r.get('det_alexander') is not None else None),
             'zeugen_einig': True,
             'eichung': (e.get('eichung_text') or
                         f'{e_ok} records with existing HOMFLY on the same route '
-                        f'bitgleich reproduziert, 0 daneben'),
+                        f'reproduced bit for bit, 0 off'),
             'wandzeit_s': e.get('t_homfly'),
             'simplified_size': e.get('size_simplified'),
         }

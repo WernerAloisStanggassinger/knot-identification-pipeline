@@ -65,8 +65,9 @@ stage() { echo -e "\n\033[1;33m=== STAGE $1: $2 ===\033[0m"; CUR_STAGE=$1; ST[$1
 # the error count stays (stage 7: "ok" with errors = some enrichments failed). Stages never entered stay not_run.
 # Written ONCE, in the EXIT trap, after stage 9 (which may move the folder and rename its files): <knot>_run_status.json
 # next to the invariants. Stage 9 first places an empty marker .pipeline_run_<pid>_<start> in the folder; the trap finds the
-# folder by it, writes the file there and removes the marker (03.12.2026). While the trap or the signal handler runs, SIGHUP,
-# SIGINT and SIGTERM do not end it. A run killed by SIGKILL writes none; killed during or after stage 9, its marker stays.
+# folder by it, writes the file there and removes the marker (03.12.2026). The trap and the signal handler first set SIGHUP,
+# SIGINT and SIGTERM to ignored; the processes they start (stage 9) inherit this. A run killed by SIGKILL may end without the
+# file and leave the marker.
 # STRICT_EXIT=1: exit 4 when the run would exit 0 but any stage reported an error. Default stays 0 — stage 8a fails on
 # every run without Theta_numeric.sage (not distributed up to v1.11.0), and `pipeline_run.sh && next` must keep working.
 declare -A ST=() NE=()
@@ -158,8 +159,8 @@ follow_moved_folder() {
 
 on_exit() {
     local rc=$?
-    trap ':' TERM INT HUP   # SIGHUP/SIGINT/SIGTERM no longer end the cleanup and the status write; a no-op handler, not
-                            # an ignore, so that the child processes started here still get these signals (03.12.2026)
+    trap '' TERM INT HUP   # SIGHUP/SIGINT/SIGTERM no longer end this function; the processes it starts inherit the ignore
+                           # (03.12.2026)
     if [ $rc -ne 0 ] && [ -z "$FATAL_STAGE" ]; then FATAL_STAGE="$CUR_STAGE"; fi
     if [ $rc -ne 0 ] && [ "$STAGE9_RAN" = "0" ]; then
         echo >&2
@@ -187,7 +188,7 @@ trap on_exit EXIT
 on_signal() {
     local signame=$1
     local exitcode=$2
-    trap ':' TERM INT HUP   # a second signal must not cut the cleanup short or move FATAL_STAGE (03.12.2026)
+    trap '' TERM INT HUP   # a second signal must not end this handler or its stage 9, or move FATAL_STAGE (03.12.2026)
     FATAL_STAGE="$CUR_STAGE"
     if [ "$STAGE9_RAN" = "0" ]; then
         echo >&2

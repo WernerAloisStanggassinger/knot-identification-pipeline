@@ -18,7 +18,7 @@ Background:
        half-strand indices 0..2n-1 (with outgoing = incoming+1).
      * phi is a rotation vector of length 2n+1.
  - This file reproduces exactly the Rot[] function from
-   external_tools/bar_natan_theta/Theta.m (lines 22-40).
+   Bar-Natan and van der Veen's Mathematica program Theta.m (lines 22-40).
 
 Input convention: standard PD list of 4-tuples, each
 (a, b, c, d) -- counter-clockwise starting at the incoming under-strand

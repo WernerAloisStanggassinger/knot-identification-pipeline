@@ -41,7 +41,7 @@ def pruefe(erg, rec_vol, vorhandene_bloecke, toleranz=1e-6):
     if not erg.get('zertifiziert'):
         return 'ablehnen', 'run did NOT certify'
     if vorhandene_bloecke:
-        return 'ablehnen', f'Record traegt schon {vorhandene_bloecke[0]} — nichts ueberschreiben'
+        return 'ablehnen', f'record already carries {vorhandene_bloecke[0]} — nothing overwritten'
     # First choice is the RIGOROUS volume. If it is missing, the numerical candidate may
     # carry the Frankenstein comparison — but ONLY the comparison; the block then says
     # explicitly that the volume is not certified (k3_s1p5, 28.08.:

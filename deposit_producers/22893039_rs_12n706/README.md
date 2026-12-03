@@ -7,10 +7,10 @@ These are the original working files of the search, which the deposit does not i
 - `rs5.py`: the computed subset of R^s_5 (145 polynomials, `rs5_ergebnis.json`). Receipt: BELEG_rs5_20260920.md:24.
 - `zeugen5.py` (+ `sweep12.sh`, `sweep11_g5.sh`): c=5 witness search; the 12n504 witness (`zeuge_12n504.json`) is only a candidate, because r_s(12n504) = 5 was WITHDRAWN on 17.10.2026. Receipt: BELEG_rs_12n504_20260920.md:1,61-63.
 - `zweite_implementierung.py`, `blasen_gegenprobe.py`, `konstruktor2.py`: second implementation of the enumeration and of the constructor, plus the check on the bubble diagrams. Receipt: BELEG_zweite_implementierung_20260922.md:11,77,93,112-115,126.
-Note: the two shell scripts keep the authors' folder `/media/squeezy/kauffman_storage/maschinen_ideen/RS4_12N706_20260919` as the default of `${KNOT_PIPELINE_ROOT:-…}`; the Python files build their paths from `site_config.ROOT`; `rs5_ergebnis.json` and `paper_tabelle1.txt` are inputs that are not in this folder.
+Paths: 17 of the 25 scripts import `site_config`; the two shell scripts keep the authors' defaults `${KNOT_PIPELINE_ROOT:-/media/squeezy/kauffman_storage}` and `${KNOT_PIPELINE_SAGE_ENV_BIN:-/home/squeezy/miniforge3/envs/sage_stable/bin}`, and the usage texts of `identifiziere_kandidaten.py` and `konstruktor2.py` name the authors' Sage interpreter; `rs5_ergebnis.json` and `paper_tabelle1.txt` are inputs that are not in this folder.
 
 ## Where the files are in this repository
-The scripts are in this folder, as they were run (paths inside them are the authors' paths of 2026, kept so the code is
+The scripts are in this folder, as they were run (paths as run, see the note on paths above, kept so the code is
 the code that produced the deposit; they are receipts, not maintained tools):
 - `abschluss.py`
 - `band_rand.py`

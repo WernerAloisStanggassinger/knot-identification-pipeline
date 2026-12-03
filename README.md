@@ -26,7 +26,7 @@ SnapPy's `verify_hyperbolicity()`; our part is the order in which it is tried on
 ## What it does
 `pipeline/pipeline_run.sh`, run inside a folder that holds one `.fseries`, goes through these stages:
 - **Preflight** — reads the curve and classifies its π-symmetry (the target crossing count is estimated later, in stage 2a,
-  `detect_target.py`, from the tracked crossings).
+  `detect_target.py`, as the smallest per-frame crossing count of the scanner's output from stage 1).
 1. **Scanner** (GPU) — a camera flight of 131 072 view directions around the curve; every crossing of every projection.
 2. **Tracker** — follows each crossing across the views (density clustering in curve parameters).
    `pipeline/worldline_tracker.py` is a second, prototype tracker used by the authors' resolution sweeps: it takes one complete
@@ -45,8 +45,8 @@ Stages 7, 8a, 8b and 9 are not fatal: the run goes on and the exit code stays 0.
 `<knot>_run_status.json` next to the invariants (per stage `ok`, `failed`, `skipped` or `not_run`, with the number of error
 lines, the fatal stage of an abort, and the exit code). A stage that logged an error and then finished (stages 7 and 9 do this)
 is listed as `ok` with `errors` above 0, so a caller tells a failed optional stage from success by `errors`; with
-`STRICT_EXIT=1` such a run exits 4 instead of 0, and the file says 4. A run that stops before stage 6 also gets the file, in the
-folder that stage 9 moved it to; a run that stops at the start because it finds no `.fseries` (exit 2) writes none.
+`STRICT_EXIT=1` such a run exits 4 instead of 0, and the file says 4. A run that aborts before stage 6, or is stopped by a
+signal, also gets the file, in the folder that stage 9 moved it to; a run that stops at the start because it finds no `.fseries` (exit 2) writes none.
 
 **6D geometry cross-check** (separate from the stages above). `pipeline/sixd_scan.py` measures what the diagram throws away:
 curvature, torsion, writhe and average crossing number of the curve itself, from analytic Fourier derivatives.
@@ -91,7 +91,7 @@ Three English names also occur untranslated in the authors' records (`proof`, `r
 whose paths are the authors', it finds none; its modules are all in this repository. Tiers 0 and 1 run as released.
 
 **Blind test.** During identification no knot table is consulted: `pipeline_seal.py` blocks the table lookups of SnapPy,
-spherogram and Sage. Tables are read only in stage 8, to compare.
+spherogram and Sage. In the stages, tables are read only in stage 8, to compare (outside the stages, see `data/README.md`).
 
 ## Research tools
 `research/` holds tools we built for questions beyond the pipeline. Each folder has its own README: what it does, why we built
@@ -139,7 +139,7 @@ Since v1.10.0 this repository also holds the code and data that produced the cor
   Irrational, Nitro, Ping-Pong, Proxima B, Sundown, Sundowner, Trainstation). Each file is identical to the download of the same
   sculpture on https://knot-structures.stainlesssteel4u.de/.
 - `deposit_producers/`: the scripts that computed the numbers in six Zenodo deposits, one folder per deposit. They are kept as
-  they were run (authors' paths of 2026); `deposit_producers/README.md` explains this.
+  they were run; each folder's README says how its scripts find their paths.
 
 ## Install
 - An NVIDIA GPU with CUDA (scanner and tracker use CuPy).
@@ -164,7 +164,7 @@ bash /path/to/knot-identification-pipeline/pipeline/pipeline_run.sh
 `examples/trefoil.fseries` is a small example curve. On the authors' machine (RTX 3070) a typical knot takes about six minutes.
 The main result is `<knot>_mandatory_invariants_complete.json` plus `<knot>_summary.md`; `<knot>_run_status.json` says
 which stages ran and how they ended. Exit codes: 0 done (even when a non-fatal stage failed), 2 usage, 3 a fatal stage failed,
-4 only with `STRICT_EXIT=1` when the run would have exited 0 but a stage reported an error; a run stopped by a signal exits
+4 only with `STRICT_EXIT=1` when the run would have exited 0 but a stage reported an error; a run stopped by SIGHUP, SIGINT or SIGTERM exits
 129, 130 or 143, and a command that fails outside the guarded steps ends the run under `set -e` with its own code (usually 1).
 Up to v1.11.0 `Theta_numeric.sage` was not shipped and stage 8a failed on every outside run; that is why the default was set
 to 0, and it has been kept.
@@ -327,14 +327,17 @@ to 0, and it has been kept.
   old default silently dropped crossings without a cluster match (in one generic projection every crossing is real); pipeline
   runs always passed 1.0 explicitly, so no result of a pipeline run changes — only bare calls of the module do.
   On 3.12.2026 (v1.11.2, after a full read of v1.11.1 by three readers), in both trees: `pipeline_run.sh` decides the exit code
-  before it writes `<knot>_run_status.json` (under `STRICT_EXIT=1` the file said 0 while the run exited 4), and stage 9 first
-  writes a provisional status file that moves with the folder, so a run that stopped before stage 6 also gets one (before, it got
-  none); `composite_knot_check.py` agrees with KnotInfo in every row of its built-in table: 5_2 and its mirror are not fibered and
+  before it writes `<knot>_run_status.json` (under `STRICT_EXIT=1` the file said 0 while the run exited 4), and a run that aborts
+  or is stopped by a signal writes a provisional status file with its exit code at the start of stage 9, which moves with the
+  folder, so a run that aborted before stage 6 also gets one (before, it got none); a normal run writes only the final file; `composite_knot_check.py` agrees with KnotInfo in every row of its built-in table: 5_2 and its mirror are not fibered and
   had a wrong Jones polynomial, and the rows `12n_837` and `12n_839` hold the mirror images of KnotInfo's knots and are now named
-  `12n_837m` and `12n_839m` (no record of the shipped `corpus_db.json` uses these rows). Only in this repository: German messages
+  `12n_837m` and `12n_839m` (the 25 records of 12n_837 and 12n_839 in the shipped `corpus_db.json` carry KnotInfo's chirality, and the
+  check stores nothing in the corpus). Only in this repository: German messages
   and output values left in `pipeline_seal.py`, `mandatory_invariants.py`, `cert_failure.py`, `homfly_backfill.py`,
   `theta_pointeval_corpus.py`, `check_jones_in_distinct_groups.py`, `render_knot_blender.py`, `frankenstein_gate.py` and
-  `test_run_jobs_workertod.py` are now English (the authors' records keep the German values), and the note `werner` in the meta
+  `test_run_jobs_workertod.py` are now English (the authors' records keep the German values), except the verdicts of
+  `frankenstein_gate.py` (`OK_NUR_GEOMETRIE`, `OK_ALGEBRAISCH`, `WIDERSPRUCH_HYPERBOLISCH`), which its code compares and so keep
+  their names, and the note `werner` in the meta
   block of `pipeline/corpus_db.json` is translated.
   Only in this release, not in the authors' copy: the location changes of 3.11.2026 (under *Locations* above); the corpus layer reads English records since 3.11.2026 (`record_names.py`, above),
   `theta_crosscheck.py` writes its note "pathological Cs order" (e5218b0) and, since 3.11.2026, its message for a missing PD code in English; and, from 3.11.2026, `summary_writer.py`

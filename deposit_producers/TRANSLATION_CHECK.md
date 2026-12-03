@@ -9,7 +9,7 @@ Original tree: `<authors-open_source>/wave_b/port_20261105_ORIG`
 Target tree: `<authors-open_source>/wave_b/port_20261105`
 File list: `TRANSLATE_LIST_PRODUCERS_20261105.txt` (37 .py files, no .sh).
 Gate per file: `strict_equivalence.py ORIGINAL TARGET` must print EQUIVALENT, plus `ast.parse` syntax check (no __pycache__ written).
-Hard-coded /media/squeezy paths are kept "as run" and only listed.
+Paths are kept "as run" and only listed (see *Totals* below).
 
 ## PASS — `deposit_producers/21590760_amphicheiral_338/conant_rechnung/turm_lauf.py`
 - gate: EQUIVALENT; syntax: OK; edited: yes (docstring line 7 was a German duplicate of the English line 8; German line removed)

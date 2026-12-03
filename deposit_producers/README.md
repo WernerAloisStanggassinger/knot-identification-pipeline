@@ -17,5 +17,5 @@ The code is the code as it was run. Only the comments and messages are translate
 checked to change nothing else (`tools/strict_equivalence.py`; per-file results in `TRANSLATION_CHECK.md`). Of the 56 scripts
 here, 36 went through that check (the 37th checked file is held back). The other 20 were already in English and are
 byte-identical to the files as run. One of them, `21933898_u_lower_bounds/myf_ebenen/nach_lauf2_zweite_schicht.sh`, had a
-German log message in line 21; that message was translated on 6 November 2026, and nothing else in the file changed. The paths inside
-the scripts are the authors' paths of 2026. The scripts are receipts, not maintained tools.
+German log message in line 21; that message was translated on 6 November 2026, and nothing else in the file changed. Each folder's README says how its scripts find
+their paths. The scripts are receipts, not maintained tools.

@@ -17,9 +17,9 @@ The only disputed question is whether an `import regina` in the SAME process mak
 calling script a derived work. For distributed code this question should not
 arise in the first place.
 
-Werner's stance behind this module (translated from German): "it remains borrowed. I read first, then write
-something of my own. A further development, right? No problem if it is cited properly." Regina is credited in
-THIRD_PARTY.md; this module is the technical side of the same stance.
+Werner's stance behind this module (translated from German): "it remains stolen. I read first, then write
+something of my own. A further development, right? No problem if it is cited properly." Regina (GPL v2 or later) is listed with its
+version in environments/; this module is the technical side of the same stance.
 
 WHAT IT COSTS — measured, not estimated (29.08.2026):
     a cold subprocess with `import regina` + one computation : 0.12 s

@@ -268,7 +268,7 @@ Paths are as in the prepared copies and only listed (see *Totals* below).
 - Files: 37 .py (no .sh in this list). PASS 37 · RESTORED (failed gate) 0.
 - Edited: 3 (turm_lauf.py: German duplicate docstring line removed; bau_v3.py: one garbled docstring sentence fixed; zeugen5.py: 6 German print lines translated). 34 files were already English in comments/docstrings/messages and are byte-identical to ORIGINAL (fkp_stellen.py: an edit was reverted, see its entry).
 - German left on purpose: data strings (dict keys/values, verdict and status codes, generated receipt Markdown) in about 20 files, listed per file; one German comment inside the byte-compared embedded template of fkp_stellen.py (L72).
-- Hard-coded /media/squeezy paths: none in these 37 files (paths go through `site_config.ROOT`). `/home/squeezy/miniforge3/...` interpreter paths appear in docstrings/messages of bau_v3.py, nachweis_obere_schranken.py, neue_obere_schranken2.py, identifiziere_kandidaten.py, konstruktor2.py (kept).
+- Hard-coded /media/squeezy paths: none in these 37 files (24 of the 36 shipped ones import `site_config` and build their paths from `site_config.ROOT`; the others do not import it). `/home/squeezy/miniforge3/...` interpreter paths appear in docstrings/messages of bau_v3.py, nachweis_obere_schranken.py, neue_obere_schranken2.py, identifiziere_kandidaten.py, konstruktor2.py (kept).
 - Own module missing from port_20261105: `site_config` (imported by most files), `pd_to_theta_input` (nachziehen_homfly_symbolisch.py). All other own modules are present.
 
 ## Addendum 6 November 2026 (cold read 2)
